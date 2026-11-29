@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Collision Error - GearShare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900/60 min-h-screen flex items-center justify-center p-6 backdrop-blur-sm">
+    <!-- Modal Card -->
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+        <!-- Error Header -->
+        <div class="bg-rose-50 border-b border-rose-100 p-6 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0 font-bold">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <span class="text-xs font-bold text-rose-700 uppercase tracking-wider block">
+                    ScheduleCollisionException (HTTP 409 Conflict)
+                </span>
+                <h3 class="text-lg font-bold text-slate-900 mt-0.5">Reservation Window Collision Detected</h3>
+                <p class="text-xs text-slate-600 mt-1">
+                    The requested dates overlap with an existing confirmed booking slot for this asset.
+                </p>
+            </div>
+        </div>
+
+        <!-- Body Details -->
+        <div class="p-6 space-y-4 text-xs">
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Asset Requested:</span>
+                    <span class="font-bold text-slate-800">RED V-Raptor 8K VV Cinema Package (#EL-8829)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Requested Window:</span>
+                    <span class="font-bold text-rose-600">Nov 21, 2026 &rarr; Nov 24, 2026</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Conflicting Confirmed Slot:</span>
+                    <span class="font-bold text-slate-800">Nov 20, 2026 &rarr; Nov 22, 2026 (#SLOT-001)</span>
+                </div>
+            </div>
+
+            <!-- Java Domain Exception Trace Preview -->
+            <div class="bg-slate-900 rounded-lg p-3 text-slate-300 font-mono text-[11px] space-y-1">
+                <p class="text-rose-400">throw new ScheduleCollisionException(</p>
+                <p class="pl-4">"Equipment ID EL-8829 has confirmed overlap: "</p>
+                <p class="pl-4">+ "slot [2026-11-20 to 2026-11-22] intersects requested [2026-11-21 to 2026-11-24]");</p>
+            </div>
+
+            <p class="text-slate-500 leading-relaxed text-[11px]">
+                To preserve transactional integrity, double-booking is rejected by the domain model encapsulation routine. Please select dates outside of the locked booking window.
+            </p>
+        </div>
+
+        <!-- Footer Buttons -->
+        <div class="bg-slate-50 px-6 py-4 border-t border-slate-100 flex justify-end gap-3">
+            <a href="index.html" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">
+                Return to Catalog
+            </a>
+            <a href="item-detail.html" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
+                Select Alternate Dates
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Escrow Handover Pass & Receipt - GearShare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen py-10 px-4">
+
+    <!-- Top Action Bar -->
+    <div class="max-w-2xl mx-auto mb-6 flex items-center justify-between no-print">
+        <a href="index.html" class="text-xs font-bold text-slate-600 hover:text-blue-600 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-arrow-left"></i> Back to Marketplace
+        </a>
+        <div class="flex items-center gap-2">
+            <button onclick="window.print()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Print Official Receipt
+            </button>
+            <a href="owner-dashboard.html" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved"></i> Owner Portal
+            </a>
+        </div>
+    </div>
+
+    <!-- Official Verified Receipt Card -->
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        
+        <!-- Header Banner -->
+        <div class="bg-slate-900 text-white p-6 sm:p-8 relative overflow-hidden">
+            <div class="flex items-start justify-between relative z-10">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-base">G</div>
+                        <span class="text-xl font-bold tracking-tight">GearShare</span>
+                        <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Escrow Verified
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">Enterprise Peer-to-Peer Equipment Custody Agreement</p>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 block font-mono">BOOKING REF</span>
+                    <span id="receipt-booking-id" class="text-lg font-bold font-mono text-cyan-400">#BK-9021</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+
+            <!-- Security Handover PIN Highlight -->
+            <div class="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-2 border-dashed border-amber-400/80 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="space-y-1 text-center sm:text-left">
+                    <span class="text-xs font-bold text-amber-800 uppercase tracking-wider block">
+                        <i class="fa-solid fa-key mr-1"></i> Two-Party Handover Release PIN
+                    </span>
+                    <p class="text-xs text-slate-600">
+                        Share this PIN with the asset owner during physical equipment pickup to unlock escrow release.
+                    </p>
+                </div>
+                <div class="bg-slate-950 text-amber-400 font-mono text-2xl font-black px-5 py-2.5 rounded-xl border border-amber-500/40 tracking-widest shadow-inner shrink-0">
+                    <span id="receipt-pin">749-218</span>
+                </div>
+            </div>
+
+            <!-- Transaction Breakdown Grid -->
+            <div>
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Custody & Equipment Specs</h4>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                        <span class="text-slate-500">Equipment Item:</span>
+                        <span id="receipt-item-title" class="font-bold text-slate-900 text-sm">RED V-Raptor 8K VV Cinema Package</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Asset Category:</span>
+                        <span class="font-semibold text-slate-800 bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded text-[11px]">
+                            ElectronicsAsset (Polymorphic 25% Deposit)
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Verified Owner:</span>
+                        <span class="font-semibold text-slate-800">Studio Lumina (ID: USR-101)</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Authorized Renter:</span>
+                        <span class="font-semibold text-slate-800">Alex Mercer (Rating: 4.95 ★)</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                        <span class="text-slate-500">Reserved Window:</span>
+                        <span id="receipt-dates" class="font-bold text-blue-700 font-mono">Nov 27, 2026 &rarr; Dec 03, 2026 (7 Days)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Ledger -->
+            <div>
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Financial Escrow Breakdown</h4>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Weekday Base Rental (5 Days @ $350.00):</span>
+                        <span class="font-semibold text-slate-800">$1,750.00</span>
+                    </div>
+                    <div class="flex justify-between text-amber-700">
+                        <span>Weekend Surcharge +20% (2 Days @ $420.00):</span>
+                        <span class="font-semibold">$840.00</span>
+                    </div>
+                    <div class="flex justify-between text-emerald-700 pb-2 border-b border-slate-200">
+                        <span>Long-Term Duration Discount (7+ Days: -10%):</span>
+                        <span class="font-semibold">-$259.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-bold text-slate-900 pt-1">
+                        <span>Total Rental Consideration:</span>
+                        <span id="receipt-fee" class="text-blue-700 font-mono">$2,331.00</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-600 pt-1">
+                        <span>Escrow Security Deposit (Fully Refundable):</span>
+                        <span id="receipt-deposit" class="font-bold text-slate-800 font-mono">$2,500.00 (Locked in Escrow)</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-slate-900 pt-3 border-t-2 border-slate-300">
+                        <span>Total Authorized:</span>
+                        <span id="receipt-total" class="text-emerald-700 font-mono">$4,831.00 USD</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cryptographic & Integrity Proof -->
+            <div class="bg-slate-950 text-slate-400 rounded-xl p-4 font-mono text-[11px] space-y-1 border border-slate-800">
+                <div class="text-emerald-400 font-bold mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock text-[10px]"></i> ATOMIC TRANSACTION RECORD
+                </div>
+                <div>Hash: <span class="text-slate-300">SHA256: 8f9a2b7c4d1e0f3a6b8c9d0e1f2a3b4c5d6e7f8a</span></div>
+                <div>Isolation: <span class="text-slate-300">TRANSACTION_SERIALIZABLE (SQLite JDBC)</span></div>
+                <div>Observer Event: <span class="text-emerald-400">DISPATCHED (Email & In-App Handshake)</span></div>
+                <div>State: <span class="text-cyan-400">ESCROW_LOCKED_PENDING_HANDOVER</span></div>
+            </div>
+
+            <!-- Footer Notes -->
+            <div class="text-[11px] text-slate-400 text-center space-y-1">
+                <p>Security deposit is automatically refunded within 24 hours of undamaged equipment return.</p>
+                <p>GearShare Enterprise System &bull; Powered by Core Java UCS553 Architecture</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Read parameters from URL or localStorage
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('id')) document.getElementById('receipt-booking-id').innerText = '#' + params.get('id');
+            if (params.has('item')) document.getElementById('receipt-item-title').innerText = params.get('item');
+            if (params.has('fee')) document.getElementById('receipt-fee').innerText = '$' + params.get('fee');
+            if (params.has('pin')) document.getElementById('receipt-pin').innerText = params.get('pin');
+        });
+    </script>
+</body>
+</html>

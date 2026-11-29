@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GearShare - Peer-to-Peer Equipment Rental Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Auth Modal: Strict Gmail Login / Signup -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg">G</div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Sign in to GearShare</h3>
+                    <p class="text-xs text-slate-500">Access equipment rental & owner dashboard</p>
+                </div>
+            </div>
+
+            <!-- Tabs: Login vs Register -->
+            <div class="flex border-b border-slate-200 mb-4 text-xs font-semibold">
+                <button id="tab-login" onclick="switchAuthTab('LOGIN')" class="pb-2 border-b-2 border-blue-600 text-blue-600 flex-1">
+                    Sign In
+                </button>
+                <button id="tab-signup" onclick="switchAuthTab('SIGNUP')" class="pb-2 text-slate-500 hover:text-slate-800 flex-1">
+                    Create Account
+                </button>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5 text-xs">
+                <div id="field-name" class="hidden">
+                    <label class="block font-semibold text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="auth-name" placeholder="e.g. Alex Mercer"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block font-semibold text-slate-700">Google Email Address</label>
+                        <span id="email-field-status" class="text-[10px] text-blue-600 font-mono">Strict @gmail.com required</span>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-brands fa-google absolute left-3 top-3 text-slate-400 text-sm"></i>
+                        <input type="email" id="auth-email" required placeholder="username@gmail.com" oninput="validateEmailField(this)"
+                               class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium transition">
+                    </div>
+                    <!-- Inline Email Error Text -->
+                    <p id="email-error-text" class="hidden text-[11px] text-rose-600 mt-1 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> <span id="email-error-msg">Invalid format! Must be an active @gmail.com account.</span>
+                    </p>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block font-semibold text-slate-700">Password</label>
+                        <span id="pwd-field-status" class="text-[10px] text-slate-400 font-mono"></span>
+                    </div>
+                    <input type="password" id="auth-password" required placeholder="••••••••" oninput="hidePasswordError()"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium transition">
+                    <!-- Inline Password Error Text -->
+                    <p id="password-error-text" class="hidden text-[11px] text-rose-600 mt-1 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-lock text-rose-600"></i> <span id="password-error-msg"></span>
+                    </p>
+                    <p id="password-policy-hint" class="hidden text-[10px] text-slate-500 mt-1">
+                        Must be at least 8 chars with 1 uppercase (A-Z), 1 number (0-9), and 1 special char.
+                    </p>
+                </div>
+
+                <!-- Global Error / Context Switcher Box -->
+                <div id="auth-global-error" class="hidden text-xs font-semibold rounded-xl p-3 flex flex-col gap-1.5 transition">
+                    <div class="flex items-start gap-2">
+                        <i id="auth-global-icon" class="fa-solid fa-circle-exclamation shrink-0 text-rose-600 mt-0.5"></i>
+                        <span id="auth-global-error-text" class="text-rose-700 leading-tight"></span>
+                    </div>
+                    <div id="auth-action-link" class="hidden pt-1 border-t border-rose-200/60 flex justify-end">
+                        <button type="button" onclick="switchAuthTab('SIGNUP')" class="text-blue-700 hover:text-blue-900 font-bold underline flex items-center gap-1 text-[11px]">
+                            Switch to 'Create Account' &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <div id="field-role" class="hidden">
+                    <label class="block font-semibold text-slate-700 mb-1">Account Role</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
+                            <input type="radio" name="auth-role" value="RENTER" checked class="text-blue-600">
+                            <div>
+                                <span class="font-bold block text-slate-900">Renter</span>
+                                <span class="text-[10px] text-slate-500">Rent equipment</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
+                            <input type="radio" name="auth-role" value="OWNER" class="text-blue-600">
+                            <div>
+                                <span class="font-bold block text-slate-900">Owner</span>
+                                <span class="text-[10px] text-slate-500">List & earn payout</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-auth-submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i> Sign In to Marketplace
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-center text-[11px] text-slate-400">
+                Enterprise Authentication Guard &bull; SQLite Identity Store
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    G
+                </div>
+                <span class="text-xl font-bold bg-gradient-to-r from-blue-800 to-indigo-600 bg-clip-text text-transparent">GearShare</span>
+                <span class="hidden sm:inline-block ml-2 text-xs uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold tracking-wider">Enterprise P2P</span>
+            </div>
+
+            <!-- Search Bar with Live Filter -->
+            <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Search excavators, cinema cameras, trucks..." 
+                           class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Nav Actions / User Profile -->
+            <div class="flex items-center gap-4">
+                <a href="owner-dashboard.html" class="text-xs font-bold text-slate-700 hover:text-blue-600 flex items-center gap-1.5 transition px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50">
+                    <i class="fa-solid fa-lock text-[10px] text-blue-600"></i> Owner Portal
+                </a>
+                <div class="h-5 w-px bg-slate-200"></div>
+                
+                <!-- Dynamic Auth Section -->
+                <div id="nav-user-container" class="flex items-center gap-2.5">
+                    <!-- Injected by updateNavbarAuth() -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl p-8 mb-8 text-white relative overflow-hidden shadow-lg">
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-block px-3 py-1 bg-blue-500/20 border border-blue-400/30 rounded-full text-xs font-semibold text-blue-200 mb-3">
+                    Core Java & SQLite JDBC Enterprise Architecture
+                </span>
+                <h1 class="text-3xl font-extrabold tracking-tight mb-2">Verified Peer-to-Peer Equipment On-Demand</h1>
+                <p class="text-blue-100 text-sm leading-relaxed mb-6">
+                    Connect directly with equipment owners. Transparent dynamic pricing with weekend surcharges, duration discounts, and guaranteed risk-calculated deposit protection.
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="filterCategory('ALL', document.getElementById('btn-all'))" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition shadow-md">
+                        Browse Listings
+                    </button>
+                    <a href="owner-dashboard.html" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-xs"></i> Enter Owner Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Pills & Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Featured Equipment Listings</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Real-time availability verified against conflict-free schedule calendar</p>
+            </div>
+            <!-- Dynamic Category Filter Buttons -->
+            <div class="flex items-center gap-2" id="filter-buttons">
+                <button id="btn-all" onclick="filterCategory('ALL', this)" 
+                        class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition">
+                    All Assets
+                </button>
+                <button id="btn-machinery" onclick="filterCategory('MACHINERY', this)" 
+                        class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                    Heavy Machinery
+                </button>
+                <button id="btn-electronics" onclick="filterCategory('ELECTRONICS', this)" 
+                        class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                    Cinema Electronics
+                </button>
+                <button id="btn-vehicle" onclick="filterCategory('VEHICLE', this)" 
+                        class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                    Specialized Vehicles
+                </button>
+            </div>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="equipment-grid">
+            
+            <!-- Card 1: ElectronicsAsset -->
+            <div id="card-EL-8829" data-category="ELECTRONICS" class="equipment-card bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                <div class="h-48 bg-slate-100 relative flex items-center justify-center border-b border-slate-100">
+                    <i class="fa-solid fa-camera text-slate-300 text-6xl"></i>
+                    <span class="absolute top-3 left-3 bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold px-2.5 py-1 rounded-md">
+                        ElectronicsAsset
+                    </span>
+                    <span id="badge-EL-8829" class="absolute top-3 right-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Available
+                    </span>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                            <span>Owner: Studio Lumina</span>
+                            <span class="text-amber-500 font-semibold"><i class="fa-solid fa-star"></i> 4.9 (42 reviews)</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1 item-title">RED V-Raptor 8K VV Cinema Package</h3>
+                        <p class="text-xs text-slate-500 line-clamp-2 mb-3 item-desc">Includes 2x 1TB CFexpress cards, EF/PL lens mount, and compact cage. Protected optical low-pass filter.</p>
+                        
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Fragile Sensor Flag: True</span>
+                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 25% ($2,500)</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
+                            <span class="text-lg font-extrabold text-blue-700">$350<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                        </div>
+                        <a id="btn-book-EL-8829" href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
+                            Book / Quote &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: MachineryAsset -->
+            <div id="card-MC-4019" data-category="MACHINERY" class="equipment-card bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                <div class="h-48 bg-slate-100 relative flex items-center justify-center border-b border-slate-100">
+                    <i class="fa-solid fa-trowel-bricks text-slate-300 text-6xl"></i>
+                    <span class="absolute top-3 left-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-md">
+                        MachineryAsset
+                    </span>
+                    <span id="badge-MC-4019" class="absolute top-3 right-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Available
+                    </span>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                            <span>Owner: Apex Works</span>
+                            <span class="text-amber-500 font-semibold"><i class="fa-solid fa-star"></i> 4.8 (18 reviews)</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1 item-title">CAT 301.8 Mini Hydraulic Excavator</h3>
+                        <p class="text-xs text-slate-500 line-clamp-2 mb-3 item-desc">Compact 1.8-ton earthmover, zero tail swing, 24-inch bucket, low 410 operating hours recorded.</p>
+                        
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Hours: 410 hrs</span>
+                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 15% ($4,500)</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
+                            <span class="text-lg font-extrabold text-blue-700">$280<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                        </div>
+                        <a id="btn-book-MC-4019" href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
+                            Book / Quote &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: VehicleAsset -->
+            <div id="card-VH-1092" data-category="VEHICLE" class="equipment-card bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                <div class="h-48 bg-slate-100 relative flex items-center justify-center border-b border-slate-100">
+                    <i class="fa-solid fa-truck-pickup text-slate-300 text-6xl"></i>
+                    <span class="absolute top-3 left-3 bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-md">
+                        VehicleAsset
+                    </span>
+                    <span id="badge-VH-1092" class="absolute top-3 right-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Booked Nov 20-22
+                    </span>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                            <span>Owner: Metro Fleet</span>
+                            <span class="text-amber-500 font-semibold"><i class="fa-solid fa-star"></i> 5.0 (31 reviews)</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1 item-title">Ford F-450 Super Duty Dually Flatbed</h3>
+                        <p class="text-xs text-slate-500 line-clamp-2 mb-3 item-desc">PowerStroke 6.7L V8 Turbo Diesel with gooseneck hitch setup. Max 250 miles daily allowance.</p>
+                        
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Limit: 250 mi/day</span>
+                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 10% ($1,500)</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
+                            <span class="text-lg font-extrabold text-blue-700">$220<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                        </div>
+                        <a id="btn-book-VH-1092" href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
+                            Book / Quote &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- No Results Fallback -->
+        <div id="no-results" class="hidden text-center py-12 bg-white rounded-xl border border-slate-200 mt-6">
+            <i class="fa-solid fa-search text-slate-300 text-4xl mb-3 block"></i>
+            <h3 class="text-base font-bold text-slate-800">No matching equipment found</h3>
+            <p class="text-xs text-slate-500 mt-1">Try selecting another category or clearing your search query.</p>
+        </div>
+    </main>
+
+    <!-- Script for Live Auth, Filtering, Search & Booking Badges -->
+    <script>
+        let currentCategory = 'ALL';
+        let authMode = 'LOGIN';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateNavbarAuth();
+            loadCustomItems();
+            applyBookedBadges();
+        });
+
+        window.addEventListener('gearshare_auth_changed', () => {
+            updateNavbarAuth();
+        });
+
+        // Listen for storage events (e.g. booked in item-detail tab)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'gearshare_booked_items') {
+                applyBookedBadges();
+            }
+        });
+
+        function applyBookedBadges() {
+            // Check EL-8829 (RED V-Raptor)
+            if (isItemBooked('EL-8829')) {
+                const badge = document.getElementById('badge-EL-8829');
+                const btn = document.getElementById('btn-book-EL-8829');
+                if (badge) {
+                    badge.className = "absolute top-3 right-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm";
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> BOOKED';
+                }
+                if (btn) {
+                    btn.className = "bg-slate-200 text-slate-500 text-xs font-semibold px-4 py-2 rounded-lg cursor-not-allowed";
+                    btn.innerHTML = 'Reserved (Booked)';
+                    btn.removeAttribute('href');
+                }
+            }
+        }
+
+        function updateNavbarAuth() {
+            const container = document.getElementById('nav-user-container');
+            const user = getCurrentUser();
+
+            if (user) {
+                const roleBadge = user.role === 'OWNER' 
+                    ? '<span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-50 border border-indigo-200 text-indigo-700 px-1.5 py-0.2 rounded">Owner</span>'
+                    : '<span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded">Renter</span>';
+
+                container.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">
+                            ${user.initials || 'US'}
+                        </div>
+                        <div class="text-left">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-slate-800">${user.name}</span>
+                                ${roleBadge}
+                            </div>
+                            <span class="text-[10px] text-slate-400 font-mono block leading-none">${user.email}</span>
+                        </div>
+                        <button onclick="logoutUser()" title="Logout" class="ml-2 text-slate-400 hover:text-rose-600 text-xs p-1">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="openAuthModal('LOGIN')" class="text-xs font-bold text-blue-600 hover:text-blue-700 px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-50 transition">
+                        Sign In
+                    </button>
+                    <button onclick="openAuthModal('SIGNUP')" class="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg shadow-sm transition">
+                        Register
+                    </button>
+                `;
+            }
+        }
+
+        function openAuthModal(mode = 'LOGIN') {
+            authMode = mode;
+            switchAuthTab(mode);
+            document.getElementById('auth-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('auth-email').focus(), 100);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function switchAuthTab(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+            const fieldName = document.getElementById('field-name');
+            const fieldRole = document.getElementById('field-role');
+            const submitBtn = document.getElementById('btn-auth-submit');
+            const pwdHint = document.getElementById('password-policy-hint');
+            hideAuthError();
+
+            if (mode === 'LOGIN') {
+                tabLogin.className = "pb-2 border-b-2 border-blue-600 text-blue-600 flex-1";
+                tabSignup.className = "pb-2 text-slate-500 hover:text-slate-800 flex-1";
+                fieldName.classList.add('hidden');
+                fieldRole.classList.add('hidden');
+                pwdHint.classList.add('hidden');
+                submitBtn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket text-xs"></i> Sign In to Marketplace';
+            } else {
+                tabSignup.className = "pb-2 border-b-2 border-blue-600 text-blue-600 flex-1";
+                tabLogin.className = "pb-2 text-slate-500 hover:text-slate-800 flex-1";
+                fieldName.classList.remove('hidden');
+                fieldRole.classList.remove('hidden');
+                pwdHint.classList.remove('hidden');
+                submitBtn.innerHTML = '<i class="fa-solid fa-user-plus text-xs"></i> Create Verified Account';
+            }
+        }
+
+        function showAuthError(msg, field = 'GLOBAL', showSwitchCTA = false) {
+            hideAllFieldErrors();
+            const errBox = document.getElementById('auth-global-error');
+            const errText = document.getElementById('auth-global-error-text');
+            const actionLink = document.getElementById('auth-action-link');
+
+            errText.textContent = msg;
+            errBox.className = "text-xs font-semibold rounded-xl p-3 flex flex-col gap-1.5 transition bg-rose-50 border border-rose-200";
+            errBox.classList.remove('hidden');
+
+            if (showSwitchCTA) {
+                actionLink.classList.remove('hidden');
+            } else {
+                actionLink.classList.add('hidden');
+            }
+
+            if (field === 'EMAIL') {
+                const emailInput = document.getElementById('auth-email');
+                emailInput.classList.add('border-rose-400', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+                const emailErr = document.getElementById('email-error-text');
+                document.getElementById('email-error-msg').textContent = msg;
+                emailErr.classList.remove('hidden');
+                emailInput.focus();
+            } else if (field === 'PASSWORD') {
+                const pwdInput = document.getElementById('auth-password');
+                pwdInput.classList.add('border-rose-400', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+                const pwdErr = document.getElementById('password-error-text');
+                document.getElementById('password-error-msg').textContent = msg;
+                pwdErr.classList.remove('hidden');
+                pwdInput.focus();
+            }
+        }
+
+        function hideAllFieldErrors() {
+            const errBox = document.getElementById('auth-global-error');
+            if (errBox) errBox.classList.add('hidden');
+
+            const emailInput = document.getElementById('auth-email');
+            if (emailInput) emailInput.classList.remove('border-rose-400', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+            const emailErr = document.getElementById('email-error-text');
+            if (emailErr) emailErr.classList.add('hidden');
+
+            const pwdInput = document.getElementById('auth-password');
+            if (pwdInput) pwdInput.classList.remove('border-rose-400', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+            const pwdErr = document.getElementById('password-error-text');
+            if (pwdErr) pwdErr.classList.add('hidden');
+        }
+
+        function hidePasswordError() {
+            const pwdInput = document.getElementById('auth-password');
+            if (pwdInput) pwdInput.classList.remove('border-rose-400', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+            const pwdErr = document.getElementById('password-error-text');
+            if (pwdErr) pwdErr.classList.add('hidden');
+            const errBox = document.getElementById('auth-global-error');
+            if (errBox) errBox.classList.add('hidden');
+        }
+
+        function validateEmailField(input) {
+            const emailErr = document.getElementById('email-error-text');
+            const val = input.value.trim();
+            hideAllFieldErrors();
+            if (val.length > 0 && !isValidGmail(val)) {
+                document.getElementById('email-error-msg').textContent = "Invalid format! Must be an active @gmail.com account.";
+                emailErr.classList.remove('hidden');
+                input.classList.add('border-rose-400', 'bg-rose-50/50');
+            } else {
+                emailErr.classList.add('hidden');
+                input.classList.remove('border-rose-400', 'bg-rose-50/50');
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            hideAllFieldErrors();
+
+            const emailInput = document.getElementById('auth-email');
+            const email = emailInput.value.trim();
+            const password = document.getElementById('auth-password').value;
+
+            // Strict Gmail Validation Guard
+            if (!isValidGmail(email)) {
+                showAuthError("Invalid email format! Please enter a valid @gmail.com address.", "EMAIL");
+                return;
+            }
+
+            if (authMode === 'LOGIN') {
+                // Real Sign In Authentication against Registered User DB
+                const result = authenticateSignIn(email, password);
+                if (!result.success) {
+                    if (result.code === "USER_NOT_FOUND") {
+                        showAuthError(`[Email Not Found]: No account is registered with '${email}'.`, "EMAIL", true);
+                    } else if (result.code === "INVALID_CREDENTIALS") {
+                        showAuthError(`[Incorrect Password]: The password you entered for '${email}' is incorrect.`, "PASSWORD", false);
+                    } else {
+                        showAuthError(result.message, "GLOBAL");
+                    }
+                    return;
+                }
+                closeAuthModal();
+                updateNavbarAuth();
+            } else {
+                // Real Sign Up Registration with Strict Password Policy
+                const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+                const roleRadio = document.querySelector('input[name="auth-role"]:checked');
+                const role = roleRadio ? roleRadio.value : 'RENTER';
+
+                const result = registerNewUser(name, email, password, role);
+                if (!result.success) {
+                    if (result.code === "EMAIL_ALREADY_EXISTS") {
+                        showAuthError(`[Duplicate Account]: '${email}' is already registered. Please Sign In.`, "EMAIL", false);
+                    } else if (result.code === "WEAK_PASSWORD") {
+                        showAuthError(`[Password Policy]: ${result.message}`, "PASSWORD", false);
+                    } else {
+                        showAuthError(result.message, "GLOBAL");
+                    }
+                    return;
+                }
+                closeAuthModal();
+                updateNavbarAuth();
+            }
+        }
+
+        function loadCustomItems() {
+            const grid = document.getElementById('equipment-grid');
+            const items = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
+
+            items.forEach(it => {
+                let depositRate = 0.25;
+                let badgeClass = "bg-indigo-50 border-indigo-200 text-indigo-700";
+                let icon = "fa-camera";
+
+                if (it.category === 'MACHINERY') {
+                    depositRate = 0.15;
+                    badgeClass = "bg-amber-50 border-amber-200 text-amber-800";
+                    icon = "fa-trowel-bricks";
+                } else if (it.category === 'VEHICLE') {
+                    depositRate = 0.10;
+                    badgeClass = "bg-blue-50 border-blue-200 text-blue-800";
+                    icon = "fa-truck-pickup";
+                }
+
+                const deposit = it.value * depositRate;
+
+                const card = document.createElement('div');
+                card.setAttribute('data-category', it.category);
+                card.className = "equipment-card bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col";
+                card.innerHTML = `
+                    <div class="h-48 bg-slate-100 relative flex items-center justify-center border-b border-slate-100">
+                        <i class="fa-solid ${icon} text-slate-300 text-6xl"></i>
+                        <span class="absolute top-3 left-3 ${badgeClass} border text-xs font-semibold px-2.5 py-1 rounded-md">
+                            ${it.category}Asset
+                        </span>
+                        <span class="absolute top-3 right-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Available
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                                <span>Owner: Verified Equipment Owner</span>
+                                <span class="text-amber-500 font-semibold"><i class="fa-solid fa-star"></i> 5.0 (New Listing)</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base mb-1 item-title">${it.title}</h3>
+                            <p class="text-xs text-slate-500 line-clamp-2 mb-3 item-desc">${it.desc}</p>
+                            
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Valuation: $${it.value.toLocaleString()}</span>
+                                <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: ${(depositRate*100)}% ($${deposit.toLocaleString()})</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
+                                <span class="text-lg font-extrabold text-blue-700">$${it.rate.toFixed(0)}<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                            </div>
+                            <a href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
+                                Book / Quote &rarr;
+                            </a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCategory(category, clickedButton) {
+            currentCategory = category;
+
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.className = "filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition";
+            });
+            clickedButton.className = "filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition";
+
+            applyFilters();
+        }
+
+        function handleSearch() {
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.equipment-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                const title = card.querySelector('.item-title').textContent.toLowerCase();
+                const desc = card.querySelector('.item-desc').textContent.toLowerCase();
+
+                const matchesCategory = (currentCategory === 'ALL' || cardCategory === currentCategory);
+                const matchesSearch = (searchQuery === '' || title.includes(searchQuery) || desc.includes(searchQuery));
+
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            const noResults = document.getElementById('no-results');
+            if (visibleCount === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

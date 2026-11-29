@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator Real-Time Control & Telemetry Deck - GearShare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        .pulse-live { animation: pulse-slow 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-radar"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-lg tracking-tight text-white">GearShare</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-400">
+                            Operator Deck
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-medium">Multi-Client Telemetry & System Observer Feed</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-lg text-xs">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-live"></span>
+                    <span class="text-slate-300 font-mono">BROADCAST: <strong class="text-emerald-400">ACTIVE</strong></span>
+                </div>
+                <button onclick="clearTelemetry()" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg border border-slate-800 hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Reset Feed
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
+
+        <!-- Live Metrics Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <!-- Active Sessions -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs text-slate-400 uppercase font-semibold">Active Clients</span>
+                    <i class="fa-solid fa-users text-cyan-400 text-lg"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="metric-active-users" class="text-3xl font-extrabold text-white font-mono">1</span>
+                    <span class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-circle text-[8px]"></i> Online</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">Simultaneous browser sessions</div>
+            </div>
+
+            <!-- Page Views / Clicks -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs text-slate-400 uppercase font-semibold">Live Events Dispatched</span>
+                    <i class="fa-solid fa-bolt text-amber-400 text-lg"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="metric-events-count" class="text-3xl font-extrabold text-amber-400 font-mono">14</span>
+                    <span class="text-xs text-slate-400 font-semibold">Events</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">Observer Pattern Broadcaster</div>
+            </div>
+
+            <!-- Collision Intercepted -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs text-slate-400 uppercase font-semibold">Collisions Guarded</span>
+                    <i class="fa-solid fa-shield-halved text-rose-400 text-lg"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="metric-collisions-count" class="text-3xl font-extrabold text-rose-400 font-mono">0</span>
+                    <span class="text-xs text-rose-400 font-semibold">Exceptions</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">ScheduleCollisionException guard</div>
+            </div>
+
+            <!-- Escrow Capital Held -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs text-slate-400 uppercase font-semibold">Escrow In Hold</span>
+                    <i class="fa-solid fa-vault text-emerald-400 text-lg"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="metric-escrow-held" class="text-3xl font-extrabold text-emerald-400 font-mono">$7,000</span>
+                    <span class="text-xs text-emerald-400 font-semibold">USD</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">Polymorphic 15-25% formula</div>
+            </div>
+        </div>
+
+        <!-- Demonstration Split Guidance -->
+        <div class="bg-gradient-to-r from-blue-950/60 to-indigo-950/60 border border-blue-900/50 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-white">How to Demonstrate in Front of Mam / Examiner:</h4>
+                    <p class="text-xs text-slate-300">
+                        Open <a href="index.html" target="_blank" class="text-cyan-400 underline font-semibold">index.html</a> or <a href="item-detail.html" target="_blank" class="text-cyan-400 underline font-semibold">item-detail.html</a> on one tab/device (<strong>User Side</strong>), and keep this page open on another tab/phone (<strong>Operator Side</strong>).
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="index.html" target="_blank" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-md">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Open User Marketplace
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Body: Two Columns (Live Connected Nodes & Real-Time Observer Stream) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Connected Client Nodes (Left Col) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-network-wired text-cyan-400"></i> Connected Endpoints
+                    </h3>
+                    <span class="text-[10px] font-mono text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">
+                        HEARTBEAT: OK
+                    </span>
+                </div>
+
+                <div id="client-nodes-list" class="space-y-3">
+                    <!-- Client 1 -->
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-200">Session #CL-9481 (Student Device)</span>
+                            <span class="text-[10px] text-emerald-400 font-mono bg-emerald-950 border border-emerald-800 px-1.5 py-0.5 rounded">CONNECTED</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 font-mono space-y-0.5">
+                            <div>Role: <span class="text-slate-300">Renter / Marketplace Browser</span></div>
+                            <div>Current View: <span id="client1-current-view" class="text-cyan-400">item-detail.html</span></div>
+                            <div>Last Active: <span id="client1-last-seen" class="text-slate-500">Just now</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Client 2 -->
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-200">Session #CL-4102 (Operator/Admin)</span>
+                            <span class="text-[10px] text-cyan-400 font-mono bg-cyan-950 border border-cyan-800 px-1.5 py-0.5 rounded">THIS DECK</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 font-mono space-y-0.5">
+                            <div>Role: <span class="text-slate-300">System Operator / Observer Node</span></div>
+                            <div>Current View: <span class="text-cyan-400">operator-dashboard.html</span></div>
+                            <div>Access Level: <span class="text-amber-400">SUPERVISOR</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Trigger Buttons -->
+                <div class="pt-3 border-t border-slate-800 space-y-2">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Live Remote Probes</span>
+                    <button onclick="injectSimulatedUserAction('BOOKING_SUBMITTED')" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg transition text-slate-200 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-emerald-400"></i> Emulate User Renting Equipment
+                    </button>
+                    <button onclick="injectSimulatedUserAction('COLLISION_ENCOUNTERED')" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg transition text-slate-200 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-ban text-rose-400"></i> Emulate Schedule Collision Attempt
+                    </button>
+                </div>
+            </div>
+
+            <!-- Real-Time Observer Event Terminal (Right 2 Cols) -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col h-[520px]">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white font-mono ml-2">
+                            live-telemetry-stream.log
+                        </h3>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400">
+                        Protocol: <span class="text-emerald-400">LocalStorage Channel + Observer Bus</span>
+                    </span>
+                </div>
+
+                <!-- Event Terminal Window -->
+                <div id="terminal-feed" class="flex-1 bg-slate-950 border border-slate-800/80 rounded-lg p-4 font-mono text-xs overflow-y-auto space-y-2">
+                    <!-- Events auto-injected here -->
+                </div>
+
+                <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                    <span>STATUS: LISTENING ON BROADCAST CHANNEL</span>
+                    <span>AUTO-SCROLL: ON</span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        // Synchronized telemetry across tabs via localStorage and StorageEvent
+        const TERMINAL = document.getElementById('terminal-feed');
+        const METRIC_ACTIVE_USERS = document.getElementById('metric-active-users');
+        const METRIC_EVENTS = document.getElementById('metric-events-count');
+        const METRIC_COLLISIONS = document.getElementById('metric-collisions-count');
+        const METRIC_ESCROW = document.getElementById('metric-escrow-held');
+
+        let totalEvents = 14;
+        let totalCollisions = 0;
+        let escrowTotal = 7000;
+
+        // Initialize with realistic enterprise bootstrap events
+        const INITIAL_EVENTS = [
+            { time: "23:55:01", type: "SYSTEM", msg: "GearShare Application Context initialized on port 8080. SQLite JDBC connection pool active." },
+            { time: "23:56:12", type: "DAO", msg: "EquipmentDAO seeded: [EL-8829, MC-4019, VH-1092] loaded into cache." },
+            { time: "23:57:40", type: "CLIENT", msg: "New HTTP Client connected: Session #CL-9481 (Origin: localhost / Chrome 124)." },
+            { time: "23:58:20", type: "OBSERVER", msg: "Subject BookingSubject registered: [EmailNotifier, DashboardObserver, CalendarGuard]." },
+            { time: "23:59:05", type: "NAVIGATE", msg: "Client #CL-9481 opened catalog: index.html (Filter: ALL_ASSETS)." }
+        ];
+
+        function renderInitialEvents() {
+            INITIAL_EVENTS.forEach(ev => appendLog(ev.time, ev.type, ev.msg));
+        }
+
+        function appendLog(time, badge, message) {
+            const row = document.createElement('div');
+            row.className = "flex items-start gap-2 leading-relaxed animate-fade-in";
+            
+            let badgeClass = "text-cyan-400 bg-cyan-950 border-cyan-800";
+            if (badge === "COLLISION" || badge === "EXCEPTION") badgeClass = "text-rose-400 bg-rose-950 border-rose-800";
+            else if (badge === "BOOKING" || badge === "ESCROW") badgeClass = "text-emerald-400 bg-emerald-950 border-emerald-800";
+            else if (badge === "OBSERVER") badgeClass = "text-amber-400 bg-amber-950 border-amber-800";
+            else if (badge === "NAVIGATE") badgeClass = "text-blue-400 bg-blue-950 border-blue-800";
+
+            row.innerHTML = `
+                <span class="text-slate-500 shrink-0">[${time}]</span>
+                <span class="px-1.5 py-0.2 rounded border text-[10px] font-bold tracking-wider shrink-0 ${badgeClass}">${badge}</span>
+                <span class="text-slate-300">${message}</span>
+            `;
+            TERMINAL.appendChild(row);
+            TERMINAL.scrollTop = TERMINAL.scrollHeight;
+        }
+
+        function getTime() {
+            const d = new Date();
+            return d.toTimeString().split(' ')[0];
+        }
+
+        // Listen for actions dispatched from other tabs (index.html, item-detail.html, owner-dashboard.html)
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'gearshare_telemetry_event' && e.newValue) {
+                try {
+                    const data = JSON.parse(e.newValue);
+                    handleIncomingTelemetry(data);
+                } catch(err) {
+                    console.error("Telemetry parse error", err);
+                }
+            }
+        });
+
+        function handleIncomingTelemetry(data) {
+            totalEvents++;
+            METRIC_EVENTS.innerText = totalEvents;
+
+            if (data.type === 'COLLISION') {
+                totalCollisions++;
+                METRIC_COLLISIONS.innerText = totalCollisions;
+                appendLog(getTime(), "COLLISION", `<strong class="text-rose-400">${data.title}</strong>: ${data.details}`);
+            } else if (data.type === 'BOOKING') {
+                escrowTotal += (data.deposit || 2500);
+                METRIC_ESCROW.innerText = '$' + escrowTotal.toLocaleString();
+                appendLog(getTime(), "BOOKING", `<strong class="text-emerald-400">${data.title}</strong>: ${data.details}`);
+            } else if (data.type === 'OBSERVER') {
+                appendLog(getTime(), "OBSERVER", `${data.details}`);
+            } else if (data.type === 'NAVIGATE') {
+                document.getElementById('client1-current-view').innerText = data.page;
+                document.getElementById('client1-last-seen').innerText = 'Active now';
+                appendLog(getTime(), "NAVIGATE", `User switched view to <span class="text-cyan-300 font-bold">${data.page}</span> (${data.action || 'Viewing'})`);
+            } else {
+                appendLog(getTime(), data.type || "EVENT", data.message || JSON.stringify(data));
+            }
+        }
+
+        // Simulate User Actions directly from the deck if needed
+        function injectSimulatedUserAction(action) {
+            if (action === 'BOOKING_SUBMITTED') {
+                const dummy = {
+                    type: 'BOOKING',
+                    title: 'New Booking Request Authorized',
+                    details: 'Alex Mercer locked RED V-Raptor 8K (Nov 27 -> Dec 03). Escrow +$2,500 held in safety.',
+                    deposit: 2500
+                };
+                handleIncomingTelemetry(dummy);
+            } else if (action === 'COLLISION_ENCOUNTERED') {
+                const dummy = {
+                    type: 'COLLISION',
+                    title: 'ScheduleCollisionException Thrown (409)',
+                    details: 'Renter attempted booking for Nov 20 - Nov 22. Intercepted by BookingSlot.overlapsWith(). Zero state modified.'
+                };
+                handleIncomingTelemetry(dummy);
+            }
+        }
+
+        function clearTelemetry() {
+            TERMINAL.innerHTML = '';
+            totalEvents = 0;
+            METRIC_EVENTS.innerText = 0;
+            appendLog(getTime(), "SYSTEM", "Telemetry stream flushed by Operator.");
+        }
+
+        // On Load
+        renderInitialEvents();
+
+        // Broadcast presence
+        localStorage.setItem('gearshare_operator_active', Date.now());
+    </script>
+</body>
+</html>

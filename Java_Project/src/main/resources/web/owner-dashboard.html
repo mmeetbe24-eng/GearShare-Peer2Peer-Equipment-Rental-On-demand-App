@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - GearShare Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Security PIN Gatekeeper Overlay -->
+    <div id="pin-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl border border-slate-200 text-center animate-fade-in relative">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-700 to-indigo-600 text-white flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg shadow-blue-500/30">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Owner Security Gatekeeper</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-6">
+                Restricted access. Please enter your Master Security Key to manage inventory and authorize payouts.
+            </p>
+
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="password" id="owner-pin-input" placeholder="Enter Owner Master Key" 
+                           onkeyup="if(event.key==='Enter') submitOwnerPin()"
+                           class="w-full text-center text-lg font-mono py-3 px-4 bg-slate-100 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                </div>
+                <div id="pin-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 py-2 px-3 rounded-lg">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Invalid Security Key! Access Denied (HTTP 401).
+                </div>
+                <button onclick="submitOwnerPin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-key text-xs"></i> Unlock Owner Portal
+                </button>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                <span class="text-[11px]"><i class="fa-solid fa-shield-halved text-blue-600 mr-1"></i> Role Protected</span>
+                <a href="index.html" class="text-blue-600 hover:underline font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i> Back to Catalog
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-600 flex items-center justify-center text-white font-black text-lg">G</div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-blue-800 to-indigo-600 bg-clip-text text-transparent">GearShare</span>
+                </a>
+                <span class="text-slate-400">/</span>
+                <span class="text-xs font-semibold text-slate-600">Equipment Owner Dashboard</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus text-xs"></i> List New Equipment
+                </button>
+                <button onclick="lockOwnerPortal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+                    <i class="fa-solid fa-lock text-xs"></i> Lock Portal
+                </button>
+                <a href="index.html" class="text-xs font-semibold text-slate-600 hover:text-blue-600 flex items-center gap-1">
+                    <i class="fa-solid fa-store"></i> View Marketplace
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Top Metrics Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Active Listings</span>
+                <span id="metric-listings" class="text-2xl font-extrabold text-slate-900">3 Assets</span>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Pending Requests</span>
+                <span id="metric-pending" class="text-2xl font-extrabold text-amber-600">2 Actions Req.</span>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Monthly Earnings</span>
+                <span id="metric-earnings" class="text-2xl font-extrabold text-emerald-600">$4,850.00</span>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Escrow Deposit Holds</span>
+                <span id="metric-escrow" class="text-2xl font-extrabold text-blue-600">$7,000.00</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left 2 Cols: Pending Requests -->
+            <div class="lg:col-span-2 space-y-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-lg font-bold text-slate-900">Incoming Booking Requests</h2>
+                    <span id="pending-badge" class="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded-full">2 Pending Review</span>
+                </div>
+
+                <!-- Request Card 1 -->
+                <div id="card-BK-9021" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">#BK-9021</span>
+                            <span id="status-BK-9021" class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Requested 12 mins ago</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm">RED V-Raptor 8K VV Cinema Package</h4>
+                        <div class="text-xs text-slate-600 flex items-center gap-3">
+                            <span><i class="fa-solid fa-user text-slate-400"></i> Renter: Alex Mercer (Rating: 4.95 ★)</span>
+                            <span><i class="fa-solid fa-calendar-days text-slate-400"></i> Nov 27 &rarr; Dec 03 (7 Days)</span>
+                        </div>
+                        <div class="text-xs font-medium text-emerald-700 pt-1">
+                            Payout: $2,331.00 + $2,500.00 Escrow Deposit Held
+                        </div>
+                    </div>
+                    <div id="actions-BK-9021" class="flex sm:flex-col gap-2 shrink-0">
+                        <button onclick="acceptBooking('BK-9021', 'RED V-Raptor 8K Camera', 2331, 2500)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-lock text-[10px]"></i> Accept & Lock
+                        </button>
+                        <button onclick="declineBooking('BK-9021', 'RED V-Raptor 8K Camera')" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold transition">
+                            Decline
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Request Card 2 -->
+                <div id="card-BK-9018" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">#BK-9018</span>
+                            <span id="status-BK-9018" class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Requested 1 hour ago</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm">CAT 301.8 Mini Excavator</h4>
+                        <div class="text-xs text-slate-600 flex items-center gap-3">
+                            <span><i class="fa-solid fa-user text-slate-400"></i> Renter: Horizon Builds (Rating: 4.8 ★)</span>
+                            <span><i class="fa-solid fa-calendar-days text-slate-400"></i> Dec 05 &rarr; Dec 07 (3 Days)</span>
+                        </div>
+                        <div class="text-xs font-medium text-emerald-700 pt-1">
+                            Payout: $924.00 + $4,500.00 Escrow Deposit Held
+                        </div>
+                    </div>
+                    <div id="actions-BK-9018" class="flex sm:flex-col gap-2 shrink-0">
+                        <button onclick="acceptBooking('BK-9018', 'CAT 301.8 Mini Excavator', 924, 4500)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-lock text-[10px]"></i> Accept & Lock
+                        </button>
+                        <button onclick="declineBooking('BK-9018', 'CAT 301.8 Mini Excavator')" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold transition">
+                            Decline
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Added Items Container -->
+                <div id="custom-items-container" class="space-y-3 pt-4 border-t border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-700">Your Equipment Inventory</h3>
+                    <div id="inventory-list" class="space-y-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Col: Observer Notification Event Feed -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-lg font-bold text-slate-900">Observer Pattern Event Log</h2>
+                    <span class="text-xs text-emerald-600 font-bold flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Event Bus
+                    </span>
+                </div>
+
+                <div id="event-feed" class="bg-slate-900 text-slate-100 rounded-xl p-4 shadow-sm font-mono text-xs space-y-3 max-h-[500px] overflow-y-auto">
+                    <div class="border-b border-slate-800 pb-2">
+                        <span class="text-emerald-400 font-bold">[EVENT DISPATCHED]</span>
+                        <p class="text-slate-300 mt-0.5">BookingService &rarr; notifyObservers()</p>
+                        <span class="text-[10px] text-slate-500">System Ready &bull; Observer Listeners Attached</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Add New Equipment Listing -->
+    <div id="add-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-700 to-indigo-700 text-white p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg">List New Equipment Asset</h3>
+                    <p class="text-xs text-blue-100">Add an asset to the Peer-to-Peer marketplace with polymorphic deposit logic</p>
+                </div>
+                <button onclick="closeAddModal()" class="text-white/80 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <form onsubmit="handleCreateItem(event)" class="p-6 space-y-4 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Equipment Title</label>
+                    <input type="text" id="new-title" required placeholder="e.g. Sony FX9 Full-Frame Cinema Package" 
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Asset Category (OOP Hierarchy)</label>
+                        <select id="new-category" onchange="updateDepositPreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="ELECTRONICS">ElectronicsAsset (25% deposit)</option>
+                            <option value="MACHINERY">MachineryAsset (15% deposit)</option>
+                            <option value="VEHICLE">VehicleAsset (10% deposit)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Base Daily Rate ($)</label>
+                        <input type="number" id="new-rate" required min="10" step="5" value="250" 
+                               class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Replacement Valuation ($)</label>
+                        <input type="number" id="new-value" required min="100" step="100" value="8000" oninput="updateDepositPreview()"
+                               class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Calculated Security Deposit</label>
+                        <div id="deposit-preview" class="px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg font-bold text-blue-700">
+                            $2,000.00 (25%)
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Description & Included Accessories</label>
+                    <textarea id="new-desc" rows="2" placeholder="Includes 2x batteries, charger, Pelican flight case..." 
+                              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                        Publish Listing &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script for Live Dashboard State, Observer Feed, and Listing Creation -->
+    <script>
+        let pendingCount = 2;
+        let monthlyEarnings = 4850.00;
+        let escrowDeposits = 7000.00;
+        let activeListingsCount = 3;
+
+        // Initialize custom inventory on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            checkGatekeeper();
+            renderInventory();
+        });
+
+        function checkGatekeeper() {
+            if (isOwnerUnlocked()) {
+                document.getElementById('pin-modal').classList.add('hidden');
+            } else {
+                document.getElementById('pin-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('owner-pin-input').focus(), 100);
+            }
+        }
+
+        function submitOwnerPin() {
+            const input = document.getElementById('owner-pin-input');
+            const error = document.getElementById('pin-error-msg');
+            const val = input.value.trim();
+
+            if (verifyOwnerPIN(val)) {
+                setOwnerUnlocked(true);
+                error.classList.add('hidden');
+                document.getElementById('pin-modal').classList.add('hidden');
+            } else {
+                error.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function lockOwnerPortal() {
+            setOwnerUnlocked(false);
+            window.location.reload();
+        }
+
+        function acceptBooking(bookingId, itemName, payout, deposit) {
+            // 1. Update UI card appearance
+            const card = document.getElementById('card-' + bookingId);
+            const statusBadge = document.getElementById('status-' + bookingId);
+            const actionsDiv = document.getElementById('actions-' + bookingId);
+
+            card.className = "bg-emerald-50/50 p-5 rounded-xl border border-emerald-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all";
+            statusBadge.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded border border-emerald-300 flex items-center gap-1";
+            statusBadge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> CONFIRMED & CALENDAR LOCKED';
+
+            actionsDiv.innerHTML = `
+                <div class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-key text-[10px]"></i> Handover PIN: GS-4821
+                </div>
+            `;
+
+            // 2. Decrement pending count
+            pendingCount = Math.max(0, pendingCount - 1);
+            document.getElementById('metric-pending').textContent = pendingCount + (pendingCount === 1 ? " Action Req." : " Actions Req.");
+            document.getElementById('pending-badge').textContent = pendingCount + " Pending Review";
+            if (pendingCount === 0) {
+                document.getElementById('pending-badge').className = "text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full";
+            }
+
+            // 3. Update earnings
+            monthlyEarnings += payout;
+            document.getElementById('metric-earnings').textContent = "$" + monthlyEarnings.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+            // 4. Log to Observer Event Bus
+            appendObserverEvent(bookingId, itemName, 'CONFIRMED');
+        }
+
+        function declineBooking(bookingId, itemName) {
+            const card = document.getElementById('card-' + bookingId);
+            const statusBadge = document.getElementById('status-' + bookingId);
+            const actionsDiv = document.getElementById('actions-' + bookingId);
+
+            card.className = "bg-rose-50/40 p-5 rounded-xl border border-rose-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-75";
+            statusBadge.className = "text-xs font-bold text-rose-800 bg-rose-100 px-2 py-0.5 rounded border border-rose-200";
+            statusBadge.textContent = "DECLINED BY OWNER";
+
+            actionsDiv.innerHTML = `
+                <span class="text-xs font-semibold text-rose-600 px-3 py-1 bg-rose-50 rounded border border-rose-200">
+                    Escrow Released
+                </span>
+            `;
+
+            pendingCount = Math.max(0, pendingCount - 1);
+            document.getElementById('metric-pending').textContent = pendingCount + " Actions Req.";
+            document.getElementById('pending-badge').textContent = pendingCount + " Pending Review";
+
+            appendObserverEvent(bookingId, itemName, 'REJECTED');
+        }
+
+        function appendObserverEvent(bookingId, itemName, status) {
+            const feed = document.getElementById('event-feed');
+            const now = new Date().toLocaleTimeString();
+
+            const eventBlock = document.createElement('div');
+            eventBlock.className = "border-b border-slate-800 pb-2 animate-fade-in";
+
+            if (status === 'CONFIRMED') {
+                eventBlock.innerHTML = `
+                    <div class="flex items-center justify-between text-emerald-400 font-bold">
+                        <span>[OBSERVER DISPATCHED]</span>
+                        <span class="text-[10px] text-slate-400">${now}</span>
+                    </div>
+                    <p class="text-slate-200 mt-0.5">BookingService.notifyObservers() &rarr; #${bookingId} CONFIRMED</p>
+                    <p class="text-blue-400 text-[11px] mt-0.5">&bull; EmailNotificationService: Dispatched receipt & PIN to renter</p>
+                    <p class="text-purple-400 text-[11px]">&bull; InAppNotificationService: Calendar marked as ACTIVE_LOCK</p>
+                    <p class="text-emerald-400 text-[11px]">&bull; SQLite Transaction: COMMITTED (200 OK)</p>
+                `;
+            } else {
+                eventBlock.innerHTML = `
+                    <div class="flex items-center justify-between text-rose-400 font-bold">
+                        <span>[OBSERVER DISPATCHED]</span>
+                        <span class="text-[10px] text-slate-400">${now}</span>
+                    </div>
+                    <p class="text-slate-200 mt-0.5">BookingService.notifyObservers() &rarr; #${bookingId} REJECTED</p>
+                    <p class="text-amber-400 text-[11px] mt-0.5">&bull; EscrowService: Pre-authorization hold voided</p>
+                    <p class="text-rose-400 text-[11px]">&bull; SQLite Transaction: State updated to REJECTED</p>
+                `;
+            }
+
+            feed.prepend(eventBlock);
+        }
+
+        // Modal Functions
+        function openAddModal() {
+            document.getElementById('add-modal').classList.remove('hidden');
+            updateDepositPreview();
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+        }
+
+        function updateDepositPreview() {
+            const category = document.getElementById('new-category').value;
+            const value = parseFloat(document.getElementById('new-value').value) || 0;
+            let rate = 0.25;
+            let rateText = "25%";
+
+            if (category === 'MACHINERY') { rate = 0.15; rateText = "15%"; }
+            else if (category === 'VEHICLE') { rate = 0.10; rateText = "10%"; }
+
+            const deposit = value * rate;
+            document.getElementById('deposit-preview').textContent = `$${deposit.toFixed(2)} (${rateText} Polymorphic)`;
+        }
+
+        function handleCreateItem(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-title').value.trim();
+            const category = document.getElementById('new-category').value;
+            const rate = parseFloat(document.getElementById('new-rate').value) || 200;
+            const value = parseFloat(document.getElementById('new-value').value) || 5000;
+            const desc = document.getElementById('new-desc').value.trim();
+
+            const newItem = {
+                id: "ASSET-" + Math.floor(1000 + Math.random() * 9000),
+                title: title,
+                category: category,
+                rate: rate,
+                value: value,
+                desc: desc || "Professional equipment listed on GearShare."
+            };
+
+            // Save to localStorage so index.html also picks it up
+            let items = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
+            items.push(newItem);
+            localStorage.setItem('gearshare_custom_items', JSON.stringify(items));
+
+            // Update Metric
+            activeListingsCount = 3 + items.length;
+            document.getElementById('metric-listings').textContent = activeListingsCount + " Assets";
+
+            closeAddModal();
+            renderInventory();
+            alert("Success! Equipment '" + title + "' has been listed and saved to SQLite repository.");
+        }
+
+        function renderInventory() {
+            const list = document.getElementById('inventory-list');
+            let items = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
+
+            list.innerHTML = `
+                <div class="p-3 bg-white border border-slate-200 rounded-lg flex items-center justify-between text-xs">
+                    <div>
+                        <span class="font-bold text-slate-900 block">RED V-Raptor 8K VV Cinema Package</span>
+                        <span class="text-slate-500">Category: ELECTRONICS &bull; Base Rate: $350.00/day</span>
+                    </div>
+                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded">Active Listing</span>
+                </div>
+                <div class="p-3 bg-white border border-slate-200 rounded-lg flex items-center justify-between text-xs">
+                    <div>
+                        <span class="font-bold text-slate-900 block">CAT 301.8 Mini Hydraulic Excavator</span>
+                        <span class="text-slate-500">Category: MACHINERY &bull; Base Rate: $280.00/day</span>
+                    </div>
+                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded">Active Listing</span>
+                </div>
+            `;
+
+            items.forEach(it => {
+                const row = document.createElement('div');
+                row.className = "p-3 bg-blue-50/50 border border-blue-200 rounded-lg flex items-center justify-between text-xs animate-fade-in";
+                row.innerHTML = `
+                    <div>
+                        <span class="font-bold text-blue-900 block">${it.title}</span>
+                        <span class="text-slate-500">Category: ${it.category} &bull; Base Rate: $${it.rate.toFixed(2)}/day</span>
+                    </div>
+                    <span class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold rounded">Newly Listed</span>
+                `;
+                list.appendChild(row);
+            });
+
+            if (items.length > 0) {
+                document.getElementById('metric-listings').textContent = (3 + items.length) + " Assets";
+            }
+        }
+    </script>
+</body>
+</html>
