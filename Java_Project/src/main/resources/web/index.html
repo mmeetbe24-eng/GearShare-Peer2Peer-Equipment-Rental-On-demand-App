@@ -540,21 +540,28 @@
             const fieldRole = document.getElementById('field-role');
             const submitBtn = document.getElementById('btn-auth-submit');
             const pwdHint = document.getElementById('password-policy-hint');
-            hideAllFieldErrors();
+            
+            // Inline safe error hiding without external function calls
+            const errBox = document.getElementById('auth-global-error');
+            if (errBox) errBox.classList.add('hidden');
+            const emailErr = document.getElementById('email-error-text');
+            if (emailErr) emailErr.classList.add('hidden');
+            const pwdErr = document.getElementById('password-error-text');
+            if (pwdErr) pwdErr.classList.add('hidden');
 
             if (mode === 'LOGIN') {
                 tabLogin.className = "pb-2 border-b-2 border-blue-600 text-blue-600 flex-1";
                 tabSignup.className = "pb-2 text-slate-500 hover:text-slate-800 flex-1";
                 fieldName.classList.add('hidden');
                 fieldRole.classList.add('hidden');
-                pwdHint.classList.add('hidden');
+                if (pwdHint) pwdHint.classList.add('hidden');
                 submitBtn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket text-xs"></i> Sign In to Marketplace';
             } else {
                 tabSignup.className = "pb-2 border-b-2 border-blue-600 text-blue-600 flex-1";
                 tabLogin.className = "pb-2 text-slate-500 hover:text-slate-800 flex-1";
                 fieldName.classList.remove('hidden');
                 fieldRole.classList.remove('hidden');
-                pwdHint.classList.remove('hidden');
+                if (pwdHint) pwdHint.classList.remove('hidden');
                 submitBtn.innerHTML = '<i class="fa-solid fa-user-plus text-xs"></i> Create Verified Account';
             }
         }
