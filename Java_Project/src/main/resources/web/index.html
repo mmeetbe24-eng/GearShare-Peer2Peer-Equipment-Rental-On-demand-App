@@ -502,6 +502,25 @@
             }
         }
 
+        function hideAllFieldErrors() {
+            const errBox = document.getElementById('auth-global-error');
+            if (errBox) errBox.classList.add('hidden');
+
+            const emailInput = document.getElementById('auth-email');
+            if (emailInput) emailInput.classList.remove('border-rose-400', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+            const emailErr = document.getElementById('email-error-text');
+            if (emailErr) emailErr.classList.add('hidden');
+
+            const pwdInput = document.getElementById('auth-password');
+            if (pwdInput) pwdInput.classList.remove('border-rose-400', 'bg-rose-50/50', 'ring-2', 'ring-rose-200');
+            const pwdErr = document.getElementById('password-error-text');
+            if (pwdErr) pwdErr.classList.add('hidden');
+        }
+
+        function hideAuthError() {
+            hideAllFieldErrors();
+        }
+
         function openAuthModal(mode = 'LOGIN') {
             authMode = mode;
             switchAuthTab(mode);
