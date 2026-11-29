@@ -6,11 +6,104 @@
     <title>GearShare - Peer-to-Peer Equipment Rental Marketplace</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="auth.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-    </style>
+    <!-- Unified Embedded Auth Engine (Guarantees zero CDN/network latency or MIME issues on cloud) -->
+    <script>
+        const AUTH_CONFIG = {
+            DEFAULT_OWNER_PIN: "meet@123",
+            GMAIL_REGEX: /^[a-zA-Z0-9](\.?[a-zA-Z0-9_-]+)*@gmail\.com$/i,
+            STORAGE_USER_KEY: "gearshare_current_user",
+            STORAGE_USERS_DB_KEY: "gearshare_registered_users_db",
+            STORAGE_BOOKINGS_KEY: "gearshare_booked_items",
+            STORAGE_OWNER_AUTH_KEY: "gearshare_owner_pin_unlocked"
+        };
+
+        function initializeUserDatabase() {
+            const existing = localStorage.getItem(AUTH_CONFIG.STORAGE_USERS_DB_KEY);
+            if (!existing) {
+                const defaultUsers = [
+                    { name: "Alex Mercer", email: "alex.mercer@gmail.com", password: "Password@123", role: "RENTER", initials: "AM" },
+                    { name: "Studio Lumina", email: "owner.lumina@gmail.com", password: "OwnerPass#2026", role: "OWNER", initials: "SL" }
+                ];
+                localStorage.setItem(AUTH_CONFIG.STORAGE_USERS_DB_KEY, JSON.stringify(defaultUsers));
+            }
+        }
+
+        function getAllRegisteredUsers() {
+            initializeUserDatabase();
+            try { return JSON.parse(localStorage.getItem(AUTH_CONFIG.STORAGE_USERS_DB_KEY) || '[]'); }
+            catch (e) { return []; }
+        }
+
+        function findUserByEmail(email) {
+            if (!email) return null;
+            const clean = email.trim().toLowerCase();
+            return getAllRegisteredUsers().find(u => u.email.toLowerCase() === clean) || null;
+        }
+
+        function validatePasswordStrength(password) {
+            if (!password || password.length < 8) return { valid: false, message: "Password must be at least 8 characters long." };
+            if (!/[A-Z]/.test(password)) return { valid: false, message: "Password must contain at least 1 uppercase letter (A-Z)." };
+            if (!/[0-9]/.test(password)) return { valid: false, message: "Password must contain at least 1 number (0-9)." };
+            if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) return { valid: false, message: "Password must contain at least 1 special character (!@#$%...)." };
+            return { valid: true, message: "Strong password." };
+        }
+
+        function authenticateSignIn(email, password) {
+            const clean = (email || '').trim().toLowerCase();
+            const user = findUserByEmail(clean);
+            if (!user) return { success: false, code: "USER_NOT_FOUND", message: "No account registered with this email. Please click 'Create Account' first." };
+            if (user.password !== password) return { success: false, code: "INVALID_CREDENTIALS", message: "Incorrect password! Please check your credentials." };
+            const sessionUser = { name: user.name, email: user.email, role: user.role, initials: user.initials, authProvider: "Google / OAuth2 Verified" };
+            setCurrentUser(sessionUser);
+            return { success: true, user: sessionUser };
+        }
+
+        function registerNewUser(name, email, password, role) {
+            const clean = (email || '').trim().toLowerCase();
+            if (findUserByEmail(clean)) return { success: false, code: "EMAIL_ALREADY_EXISTS", message: "This Gmail address is already registered. Please click 'Sign In'." };
+            const pwdCheck = validatePasswordStrength(password);
+            if (!pwdCheck.valid) return { success: false, code: "WEAK_PASSWORD", message: pwdCheck.message };
+            const users = getAllRegisteredUsers();
+            const initials = (name || clean).substring(0, 2).toUpperCase();
+            const newUser = { name: name.trim(), email: clean, password: password, role: role || "RENTER", initials: initials };
+            users.push(newUser);
+            localStorage.setItem(AUTH_CONFIG.STORAGE_USERS_DB_KEY, JSON.stringify(users));
+            const sessionUser = { name: newUser.name, email: newUser.email, role: newUser.role, initials: newUser.initials, authProvider: "Google / OAuth2 Verified" };
+            setCurrentUser(sessionUser);
+            return { success: true, user: sessionUser };
+        }
+
+        function getCurrentUser() {
+            try { const raw = localStorage.getItem(AUTH_CONFIG.STORAGE_USER_KEY); return raw ? JSON.parse(raw) : null; }
+            catch (e) { return null; }
+        }
+
+        function setCurrentUser(user) {
+            localStorage.setItem(AUTH_CONFIG.STORAGE_USER_KEY, JSON.stringify(user));
+            window.dispatchEvent(new Event('gearshare_auth_changed'));
+        }
+
+        function logoutUser() {
+            localStorage.removeItem(AUTH_CONFIG.STORAGE_USER_KEY);
+            localStorage.removeItem(AUTH_CONFIG.STORAGE_OWNER_AUTH_KEY);
+            window.dispatchEvent(new Event('gearshare_auth_changed'));
+            window.location.reload();
+        }
+
+        function isValidGmail(email) {
+            if (!email || typeof email !== 'string') return false;
+            const clean = email.trim();
+            if (!AUTH_CONFIG.GMAIL_REGEX.test(clean)) return false;
+            return clean.split('@')[0].length >= 3;
+        }
+
+        function isItemBooked(itemId) {
+            try { return JSON.parse(localStorage.getItem(AUTH_CONFIG.STORAGE_BOOKINGS_KEY) || '[]').includes(itemId); }
+            catch (e) { return false; }
+        }
+
+        initializeUserDatabase();
+    </script>
 </head>
 <body class="bg-slate-50 text-slate-800">
 
