@@ -323,14 +323,14 @@
                         
                         <div class="flex flex-wrap gap-1.5 mb-4">
                             <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Fragile Sensor Flag: True</span>
-                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 25% ($2,500)</span>
+                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 25% (₹25,000)</span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                         <div>
                             <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
-                            <span class="text-lg font-extrabold text-blue-700">$350<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                            <span class="text-lg font-extrabold text-blue-700">₹3,500<span class="text-xs text-slate-500 font-normal">/day</span></span>
                         </div>
                         <a id="btn-book-EL-8829" href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
                             Book / Quote &rarr;
@@ -361,14 +361,14 @@
                         
                         <div class="flex flex-wrap gap-1.5 mb-4">
                             <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Hours: 410 hrs</span>
-                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 15% ($4,500)</span>
+                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 15% (₹45,000)</span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                         <div>
                             <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
-                            <span class="text-lg font-extrabold text-blue-700">$280<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                            <span class="text-lg font-extrabold text-blue-700">₹2,800<span class="text-xs text-slate-500 font-normal">/day</span></span>
                         </div>
                         <a id="btn-book-MC-4019" href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
                             Book / Quote &rarr;
@@ -384,8 +384,8 @@
                     <span class="absolute top-3 left-3 bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-md">
                         VehicleAsset
                     </span>
-                    <span id="badge-VH-1092" class="absolute top-3 right-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Booked Nov 20-22
+                    <span id="badge-VH-1092" class="absolute top-3 right-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Available
                     </span>
                 </div>
                 <div class="p-5 flex-1 flex flex-col justify-between">
@@ -399,14 +399,14 @@
                         
                         <div class="flex flex-wrap gap-1.5 mb-4">
                             <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Limit: 250 mi/day</span>
-                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 10% ($1,500)</span>
+                            <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: 10% (₹15,000)</span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                         <div>
                             <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
-                            <span class="text-lg font-extrabold text-blue-700">$220<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                            <span class="text-lg font-extrabold text-blue-700">₹2,200<span class="text-xs text-slate-500 font-normal">/day</span></span>
                         </div>
                         <a id="btn-book-VH-1092" href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
                             Book / Quote &rarr;
@@ -693,10 +693,41 @@
             }
         }
 
-        function loadCustomItems() {
+        async function loadCustomItems() {
             const grid = document.getElementById('equipment-grid');
-            const items = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
+            let items = [];
 
+            // 1. First attempt to fetch from backend SQLite database
+            try {
+                const resp = await fetch('/api/equipment');
+                if (resp.ok) {
+                    const serverItems = await resp.json();
+                    const staticIds = ['EL-8829', 'MC-4019', 'MC-4410', 'VH-1092', 'VH-9902'];
+                    const extraServerItems = serverItems.filter(it => !staticIds.includes(it.itemId));
+                    extraServerItems.forEach(it => {
+                        items.push({
+                            id: it.itemId,
+                            title: it.title,
+                            category: it.category,
+                            rate: it.baseDailyRate,
+                            value: it.replacementValue,
+                            desc: it.description || "Verified commercial equipment listed on GearShare."
+                        });
+                    });
+                }
+            } catch (e) {
+                console.log("Offline mode or backend unavailable, loading local cached items.");
+            }
+
+            // 2. Merge with localStorage custom items to guarantee persistence
+            const localItems = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
+            localItems.forEach(lit => {
+                if (!items.some(it => it.title === lit.title || it.id === lit.id)) {
+                    items.push(lit);
+                }
+            });
+
+            // 3. Render all persistent custom assets
             items.forEach(it => {
                 let depositRate = 0.25;
                 let badgeClass = "bg-indigo-50 border-indigo-200 text-indigo-700";
@@ -737,15 +768,15 @@
                             <p class="text-xs text-slate-500 line-clamp-2 mb-3 item-desc">${it.desc}</p>
                             
                             <div class="flex flex-wrap gap-1.5 mb-4">
-                                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Valuation: $${it.value.toLocaleString()}</span>
-                                <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: ${(depositRate*100)}% ($${deposit.toLocaleString()})</span>
+                                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Valuation: ₹${Number(it.value).toLocaleString('en-IN')}</span>
+                                <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">Deposit: ${(depositRate*100)}% (₹${Number(deposit).toLocaleString('en-IN')})</span>
                             </div>
                         </div>
 
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                             <div>
                                 <span class="text-xs text-slate-400 block leading-tight">Base Rate</span>
-                                <span class="text-lg font-extrabold text-blue-700">$${it.rate.toFixed(0)}<span class="text-xs text-slate-500 font-normal">/day</span></span>
+                                <span class="text-lg font-extrabold text-blue-700">₹${Number(it.rate).toLocaleString('en-IN')}<span class="text-xs text-slate-500 font-normal">/day</span></span>
                             </div>
                             <a href="item-detail.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm">
                                 Book / Quote &rarr;

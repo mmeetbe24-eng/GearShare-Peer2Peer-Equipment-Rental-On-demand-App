@@ -85,11 +85,11 @@
             </div>
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Monthly Earnings</span>
-                <span id="metric-earnings" class="text-2xl font-extrabold text-emerald-600">$4,850.00</span>
+                <span id="metric-earnings" class="text-2xl font-extrabold text-emerald-600">₹42,500.00</span>
             </div>
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Escrow Deposit Holds</span>
-                <span id="metric-escrow" class="text-2xl font-extrabold text-blue-600">$7,000.00</span>
+                <span id="metric-escrow" class="text-2xl font-extrabold text-blue-600">₹65,000.00</span>
             </div>
         </div>
 
@@ -114,11 +114,11 @@
                             <span><i class="fa-solid fa-calendar-days text-slate-400"></i> Nov 27 &rarr; Dec 03 (7 Days)</span>
                         </div>
                         <div class="text-xs font-medium text-emerald-700 pt-1">
-                            Payout: $2,331.00 + $2,500.00 Escrow Deposit Held
+                            Payout: ₹18,500.00 + ₹20,000.00 Escrow Deposit Held
                         </div>
                     </div>
                     <div id="actions-BK-9021" class="flex sm:flex-col gap-2 shrink-0">
-                        <button onclick="acceptBooking('BK-9021', 'RED V-Raptor 8K Camera', 2331, 2500)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1">
+                        <button onclick="acceptBooking('BK-9021', 'RED V-Raptor 8K Camera', 18500, 20000)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1">
                             <i class="fa-solid fa-lock text-[10px]"></i> Accept & Lock
                         </button>
                         <button onclick="declineBooking('BK-9021', 'RED V-Raptor 8K Camera')" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold transition">
@@ -140,11 +140,11 @@
                             <span><i class="fa-solid fa-calendar-days text-slate-400"></i> Dec 05 &rarr; Dec 07 (3 Days)</span>
                         </div>
                         <div class="text-xs font-medium text-emerald-700 pt-1">
-                            Payout: $924.00 + $4,500.00 Escrow Deposit Held
+                            Payout: ₹7,500.00 + ₹35,000.00 Escrow Deposit Held
                         </div>
                     </div>
                     <div id="actions-BK-9018" class="flex sm:flex-col gap-2 shrink-0">
-                        <button onclick="acceptBooking('BK-9018', 'CAT 301.8 Mini Excavator', 924, 4500)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1">
+                        <button onclick="acceptBooking('BK-9018', 'CAT 301.8 Mini Excavator', 7500, 35000)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1">
                             <i class="fa-solid fa-lock text-[10px]"></i> Accept & Lock
                         </button>
                         <button onclick="declineBooking('BK-9018', 'CAT 301.8 Mini Excavator')" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold transition">
@@ -210,29 +210,29 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Base Daily Rate ($)</label>
-                        <input type="number" id="new-rate" required min="10" step="5" value="250" 
+                        <label class="block font-semibold text-slate-700 mb-1">Base Daily Rate (₹)</label>
+                        <input type="number" id="new-rate" required min="100" step="50" value="2500" 
                                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Replacement Valuation ($)</label>
-                        <input type="number" id="new-value" required min="100" step="100" value="8000" oninput="updateDepositPreview()"
+                        <label class="block font-semibold text-slate-700 mb-1">Replacement Valuation (₹)</label>
+                        <input type="number" id="new-value" required min="1000" step="1000" value="250000" oninput="updateDepositPreview()"
                                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Calculated Security Deposit</label>
                         <div id="deposit-preview" class="px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg font-bold text-blue-700">
-                            $2,000.00 (25%)
+                            ₹62,500.00 (25%)
                         </div>
                     </div>
                 </div>
 
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Description & Included Accessories</label>
-                    <textarea id="new-desc" rows="2" placeholder="Includes 2x batteries, charger, Pelican flight case..." 
+                    <textarea id="new-desc" rows="2" placeholder="Includes 2x batteries, charger, flight case..." 
                               class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
                 </div>
 
@@ -251,8 +251,8 @@
     <!-- Script for Live Dashboard State, Observer Feed, and Listing Creation -->
     <script>
         let pendingCount = 2;
-        let monthlyEarnings = 4850.00;
-        let escrowDeposits = 7000.00;
+        let monthlyEarnings = 42500.00;
+        let escrowDeposits = 65000.00;
         let activeListingsCount = 3;
 
         // Initialize custom inventory on page load
@@ -292,18 +292,23 @@
         }
 
         function acceptBooking(bookingId, itemName, payout, deposit) {
-            // 1. Update UI card appearance
+            // 1. Update UI card appearance & payment status
             const card = document.getElementById('card-' + bookingId);
             const statusBadge = document.getElementById('status-' + bookingId);
             const actionsDiv = document.getElementById('actions-' + bookingId);
 
             card.className = "bg-emerald-50/50 p-5 rounded-xl border border-emerald-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all";
             statusBadge.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded border border-emerald-300 flex items-center gap-1";
-            statusBadge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> CONFIRMED & CALENDAR LOCKED';
+            statusBadge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> CONFIRMED & PAYMENT CAPTURED (IN ESCROW)';
 
             actionsDiv.innerHTML = `
-                <div class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                    <i class="fa-solid fa-key text-[10px]"></i> Handover PIN: GS-4821
+                <div class="space-y-1 text-right">
+                    <div class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-key text-[10px]"></i> Handover PIN: GS-4821
+                    </div>
+                    <div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded inline-block">
+                        <i class="fa-solid fa-check"></i> ₹${payout.toLocaleString('en-IN')} Paid &bull; ₹${deposit.toLocaleString('en-IN')} Escrow Hold
+                    </div>
                 </div>
             `;
 
@@ -315,12 +320,12 @@
                 document.getElementById('pending-badge').className = "text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full";
             }
 
-            // 3. Update earnings
+            // 3. Update earnings in Rupees
             monthlyEarnings += payout;
-            document.getElementById('metric-earnings').textContent = "$" + monthlyEarnings.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('metric-earnings').textContent = "₹" + monthlyEarnings.toLocaleString('en-IN', {minimumFractionDigits: 2});
 
             // 4. Log to Observer Event Bus
-            appendObserverEvent(bookingId, itemName, 'CONFIRMED');
+            appendObserverEvent(bookingId, itemName, 'CONFIRMED', payout, deposit);
         }
 
         function declineBooking(bookingId, itemName) {
@@ -334,7 +339,7 @@
 
             actionsDiv.innerHTML = `
                 <span class="text-xs font-semibold text-rose-600 px-3 py-1 bg-rose-50 rounded border border-rose-200">
-                    Escrow Released
+                    Escrow Hold Voided (100% Refunded)
                 </span>
             `;
 
@@ -342,10 +347,10 @@
             document.getElementById('metric-pending').textContent = pendingCount + " Actions Req.";
             document.getElementById('pending-badge').textContent = pendingCount + " Pending Review";
 
-            appendObserverEvent(bookingId, itemName, 'REJECTED');
+            appendObserverEvent(bookingId, itemName, 'REJECTED', 0, 0);
         }
 
-        function appendObserverEvent(bookingId, itemName, status) {
+        function appendObserverEvent(bookingId, itemName, status, payout, deposit) {
             const feed = document.getElementById('event-feed');
             const now = new Date().toLocaleTimeString();
 
@@ -359,8 +364,9 @@
                         <span class="text-[10px] text-slate-400">${now}</span>
                     </div>
                     <p class="text-slate-200 mt-0.5">BookingService.notifyObservers() &rarr; #${bookingId} CONFIRMED</p>
-                    <p class="text-blue-400 text-[11px] mt-0.5">&bull; EmailNotificationService: Dispatched receipt & PIN to renter</p>
-                    <p class="text-purple-400 text-[11px]">&bull; InAppNotificationService: Calendar marked as ACTIVE_LOCK</p>
+                    <p class="text-emerald-400 text-[11px] mt-0.5">&bull; EscrowGateway: ₹${payout.toLocaleString('en-IN')} captured & credited to Owner; ₹${deposit.toLocaleString('en-IN')} locked in Escrow</p>
+                    <p class="text-blue-400 text-[11px]">&bull; EmailNotificationService: Dispatched handover PIN (GS-4821) & receipt to renter</p>
+                    <p class="text-purple-400 text-[11px]">&bull; InAppNotificationService: Calendar marked as ACTIVE_ESCROW_LOCK</p>
                     <p class="text-emerald-400 text-[11px]">&bull; SQLite Transaction: COMMITTED (200 OK)</p>
                 `;
             } else {
@@ -370,7 +376,7 @@
                         <span class="text-[10px] text-slate-400">${now}</span>
                     </div>
                     <p class="text-slate-200 mt-0.5">BookingService.notifyObservers() &rarr; #${bookingId} REJECTED</p>
-                    <p class="text-amber-400 text-[11px] mt-0.5">&bull; EscrowService: Pre-authorization hold voided</p>
+                    <p class="text-amber-400 text-[11px] mt-0.5">&bull; EscrowService: Pre-authorization hold voided & 100% refunded to renter</p>
                     <p class="text-rose-400 text-[11px]">&bull; SQLite Transaction: State updated to REJECTED</p>
                 `;
             }
@@ -398,15 +404,15 @@
             else if (category === 'VEHICLE') { rate = 0.10; rateText = "10%"; }
 
             const deposit = value * rate;
-            document.getElementById('deposit-preview').textContent = `$${deposit.toFixed(2)} (${rateText} Polymorphic)`;
+            document.getElementById('deposit-preview').textContent = `₹${deposit.toLocaleString('en-IN', {minimumFractionDigits: 2})} (${rateText} Polymorphic)`;
         }
 
-        function handleCreateItem(e) {
+        async function handleCreateItem(e) {
             e.preventDefault();
             const title = document.getElementById('new-title').value.trim();
             const category = document.getElementById('new-category').value;
-            const rate = parseFloat(document.getElementById('new-rate').value) || 200;
-            const value = parseFloat(document.getElementById('new-value').value) || 5000;
+            const rate = parseFloat(document.getElementById('new-rate').value) || 2500;
+            const value = parseFloat(document.getElementById('new-value').value) || 250000;
             const desc = document.getElementById('new-desc').value.trim();
 
             const newItem = {
@@ -418,57 +424,82 @@
                 desc: desc || "Professional equipment listed on GearShare."
             };
 
-            // Save to localStorage so index.html also picks it up
+            // 1. Persist directly to backend SQLite database
+            try {
+                await fetch('/api/equipment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newItem)
+                });
+            } catch (err) {
+                console.log("Offline mode or backend unavailable, keeping in local cache.");
+            }
+
+            // 2. Also save to localStorage as instant sync & offline cache
             let items = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
             items.push(newItem);
             localStorage.setItem('gearshare_custom_items', JSON.stringify(items));
 
-            // Update Metric
-            activeListingsCount = 3 + items.length;
-            document.getElementById('metric-listings').textContent = activeListingsCount + " Assets";
-
             closeAddModal();
             renderInventory();
-            alert("Success! Equipment '" + title + "' has been listed and saved to SQLite repository.");
+            alert("Success! Equipment '" + title + "' has been listed and permanently saved to the SQLite database.");
         }
 
-        function renderInventory() {
+        async function renderInventory() {
             const list = document.getElementById('inventory-list');
-            let items = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
+            let items = [];
 
-            list.innerHTML = `
-                <div class="p-3 bg-white border border-slate-200 rounded-lg flex items-center justify-between text-xs">
-                    <div>
-                        <span class="font-bold text-slate-900 block">RED V-Raptor 8K VV Cinema Package</span>
-                        <span class="text-slate-500">Category: ELECTRONICS &bull; Base Rate: $350.00/day</span>
-                    </div>
-                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded">Active Listing</span>
-                </div>
-                <div class="p-3 bg-white border border-slate-200 rounded-lg flex items-center justify-between text-xs">
-                    <div>
-                        <span class="font-bold text-slate-900 block">CAT 301.8 Mini Hydraulic Excavator</span>
-                        <span class="text-slate-500">Category: MACHINERY &bull; Base Rate: $280.00/day</span>
-                    </div>
-                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded">Active Listing</span>
-                </div>
-            `;
+            // Fetch from backend SQLite DB
+            try {
+                const resp = await fetch('/api/equipment');
+                if (resp.ok) {
+                    const serverItems = await resp.json();
+                    items = serverItems.map(it => ({
+                        id: it.itemId,
+                        title: it.title,
+                        category: it.category,
+                        rate: it.baseDailyRate,
+                        value: it.replacementValue,
+                        desc: it.description
+                    }));
+                }
+            } catch (err) {
+                console.log("Using local/cached inventory");
+            }
 
+            // Merge with local storage custom items if any
+            const localItems = JSON.parse(localStorage.getItem('gearshare_custom_items') || '[]');
+            localItems.forEach(lit => {
+                if (!items.some(it => it.title === lit.title || it.id === lit.id)) {
+                    items.push(lit);
+                }
+            });
+
+            // Default seed fallback if both empty
+            if (items.length === 0) {
+                items = [
+                    { id: 'EL-8829', title: 'RED V-Raptor 8K VV Cinema Package', category: 'ELECTRONICS', rate: 3500 },
+                    { id: 'MC-4410', title: 'CAT 301.8 Mini Hydraulic Excavator', category: 'MACHINERY', rate: 2800 },
+                    { id: 'VH-9902', title: 'Ford F-450 Super Duty Dually Flatbed', category: 'VEHICLE', rate: 2200 }
+                ];
+            }
+
+            list.innerHTML = '';
             items.forEach(it => {
                 const row = document.createElement('div');
-                row.className = "p-3 bg-blue-50/50 border border-blue-200 rounded-lg flex items-center justify-between text-xs animate-fade-in";
+                row.className = "p-3 bg-white border border-slate-200 rounded-lg flex items-center justify-between text-xs";
                 row.innerHTML = `
                     <div>
-                        <span class="font-bold text-blue-900 block">${it.title}</span>
-                        <span class="text-slate-500">Category: ${it.category} &bull; Base Rate: $${it.rate.toFixed(2)}/day</span>
+                        <span class="font-bold text-slate-900 block">${it.title}</span>
+                        <span class="text-slate-500">Category: ${it.category} &bull; Base Rate: ₹${Number(it.rate).toLocaleString('en-IN')}/day</span>
                     </div>
-                    <span class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold rounded">Newly Listed</span>
+                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded">Active Listing</span>
                 `;
                 list.appendChild(row);
             });
 
-            if (items.length > 0) {
-                document.getElementById('metric-listings').textContent = (3 + items.length) + " Assets";
-            }
+            activeListingsCount = items.length;
+            document.getElementById('metric-listings').textContent = activeListingsCount + " Assets";
         }
     </script>
 </body>

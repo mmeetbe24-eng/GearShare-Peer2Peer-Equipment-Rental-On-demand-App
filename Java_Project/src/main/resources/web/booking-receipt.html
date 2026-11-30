@@ -107,28 +107,28 @@
                 <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Financial Escrow Breakdown</h4>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
                     <div class="flex justify-between text-slate-600">
-                        <span>Weekday Base Rental (5 Days @ $350.00):</span>
-                        <span class="font-semibold text-slate-800">$1,750.00</span>
+                        <span>Weekday Base Rental (5 Days @ ₹3,500.00):</span>
+                        <span class="font-semibold text-slate-800">₹17,500.00</span>
                     </div>
                     <div class="flex justify-between text-amber-700">
-                        <span>Weekend Surcharge +20% (2 Days @ $420.00):</span>
-                        <span class="font-semibold">$840.00</span>
+                        <span>Weekend Surcharge +20% (2 Days @ ₹4,200.00):</span>
+                        <span class="font-semibold">₹8,400.00</span>
                     </div>
                     <div class="flex justify-between text-emerald-700 pb-2 border-b border-slate-200">
                         <span>Long-Term Duration Discount (7+ Days: -10%):</span>
-                        <span class="font-semibold">-$259.00</span>
+                        <span class="font-semibold">-₹2,590.00</span>
                     </div>
                     <div class="flex justify-between text-sm font-bold text-slate-900 pt-1">
                         <span>Total Rental Consideration:</span>
-                        <span id="receipt-fee" class="text-blue-700 font-mono">$2,331.00</span>
+                        <span id="receipt-fee" class="text-blue-700 font-mono">₹23,310.00</span>
                     </div>
                     <div class="flex justify-between text-xs text-slate-600 pt-1">
                         <span>Escrow Security Deposit (Fully Refundable):</span>
-                        <span id="receipt-deposit" class="font-bold text-slate-800 font-mono">$2,500.00 (Locked in Escrow)</span>
+                        <span id="receipt-deposit" class="font-bold text-slate-800 font-mono">₹25,000.00 (Locked in Escrow)</span>
                     </div>
                     <div class="flex justify-between text-base font-extrabold text-slate-900 pt-3 border-t-2 border-slate-300">
                         <span>Total Authorized:</span>
-                        <span id="receipt-total" class="text-emerald-700 font-mono">$4,831.00 USD</span>
+                        <span id="receipt-total" class="text-emerald-700 font-mono">₹48,310.00 INR</span>
                     </div>
                 </div>
             </div>
@@ -160,7 +160,7 @@
             const params = new URLSearchParams(window.location.search);
             if (params.has('id')) document.getElementById('receipt-booking-id').innerText = '#' + params.get('id');
             if (params.has('item')) document.getElementById('receipt-item-title').innerText = params.get('item');
-            if (params.has('fee')) document.getElementById('receipt-fee').innerText = '$' + params.get('fee');
+            if (params.has('fee')) document.getElementById('receipt-fee').innerText = '₹' + params.get('fee');
             if (params.has('pin')) document.getElementById('receipt-pin').innerText = params.get('pin');
         });
     </script>

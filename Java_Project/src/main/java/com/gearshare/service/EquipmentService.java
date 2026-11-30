@@ -28,6 +28,10 @@ public class EquipmentService {
         return equipmentDAO.findById(itemId);
     }
 
+    public void addEquipment(RentalItem item) throws java.sql.SQLException {
+        equipmentDAO.insert(item);
+    }
+
     /**
      * Demonstrates Collections filtering using Category and Availability check.
      */

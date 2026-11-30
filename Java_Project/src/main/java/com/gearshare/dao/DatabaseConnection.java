@@ -124,9 +124,11 @@ public class DatabaseConnection {
             // Seed Equipment Items
             stmt.execute("""
                 INSERT INTO equipment VALUES
-                ('EL-8829', 'RED V-Raptor 8K VV Cinema Package', 'Flagship 8K large-format cinema camera with raw module and matte box.', 'USR-101', 'ELECTRONICS', 350.0, 10000.0, 1, 1420, 0, 0, NULL, 0),
-                ('MC-4410', 'CAT 301.8 Mini Hydraulic Excavator', 'Compact excavator ideal for trenching, utilities, and foundation prep.', 'USR-102', 'MACHINERY', 280.0, 30000.0, 0, 0, 410, 1, NULL, 0),
-                ('VH-9902', 'Ford F-450 Super Duty Dually Flatbed', 'Heavy-duty transport flatbed with gooseneck hitch and payload straps.', 'USR-103', 'VEHICLE', 220.0, 15000.0, 0, 0, 0, 0, 'PB-11-AX-9902', 250.0);
+                ('EL-8829', 'RED V-Raptor 8K VV Cinema Package', 'Flagship 8K large-format cinema camera with raw module and matte box.', 'USR-101', 'ELECTRONICS', 3500.0, 100000.0, 1, 1420, 0, 0, NULL, 0),
+                ('MC-4410', 'CAT 301.8 Mini Hydraulic Excavator', 'Compact excavator ideal for trenching, utilities, and foundation prep.', 'USR-102', 'MACHINERY', 2800.0, 300000.0, 0, 0, 410, 1, NULL, 0),
+                ('VH-9902', 'Ford F-450 Super Duty Dually Flatbed', 'Heavy-duty transport flatbed with gooseneck hitch and payload straps.', 'USR-103', 'VEHICLE', 2200.0, 150000.0, 0, 0, 0, 0, 'PB-11-AX-9902', 250.0),
+                ('EL-7701', 'Sony FX3 Full-Frame Cinema Line Camera', '4K 120p compact cinema camera with XLR handle unit and prime lenses.', 'USR-101', 'ELECTRONICS', 2400.0, 280000.0, 1, 320, 0, 0, NULL, 0),
+                ('MC-5502', 'JCB 3DX EcoXcellence Backhoe Loader', 'High-performance backhoe loader with 4WD, heavy digging bucket.', 'USR-102', 'MACHINERY', 3800.0, 3200000.0, 0, 0, 850, 1, NULL, 0);
             """);
 
             // Seed an existing confirmed booking slot to test collision detection (Nov 20 to Nov 22)
